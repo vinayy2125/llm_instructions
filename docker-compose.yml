@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: llm-instructions-manager
+    ports:
+      - "8501:8501"
+    environment:
+      - DB_HOST=${DB_HOST:-postgres}
+      - DB_PORT=${DB_PORT:-5432}
+      - DB_NAME=${DB_NAME:-llm_instructions}
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-changeme}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    volumes:
+      - ./app.log:/app/app.log
+      - ./instruction_changes.log:/app/instruction_changes.log
+    networks:
+      - llm-network
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: llm-postgres
+    environment:
+      - POSTGRES_DB=${DB_NAME:-llm_instructions}
+      - POSTGRES_USER=${DB_USER:-postgres}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-changeme}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - llm-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  llm-network:
+    driver: bridge

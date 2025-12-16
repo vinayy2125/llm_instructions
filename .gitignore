@@ -1,6 +1,10 @@
 # Database configuration with credentials
 .env
 
+# Secrets (but allow example files)
+secrets.toml
+!secrets.toml.example
+
 # Log files
 *.log
 
@@ -29,8 +33,9 @@ wheels/
 .installed.cfg
 *.egg
 
-# Streamlit
-.streamlit/
+# Streamlit (allow config, block secrets and credentials)
+.streamlit/secrets.toml
+.streamlit/credentials.toml
 
 # IDEs
 .vscode/
